@@ -9,7 +9,7 @@
   "theme_color": "#16a34a",
   "icons": [
     {
-      "src": "./launchericon-192x192.png",
+      "src": "./keto_192x192.png",
       "sizes": "192x192",
       "type": "image/png"
     },

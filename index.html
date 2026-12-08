@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dieta Chetogenica</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#121212">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #121212; color: #ffffff; margin: 0; padding: 16px; padding-bottom: 60px; }
+    
+    .header { text-align: center; margin-bottom: 16px; padding-top: 6px; }
+    h1 { margin: 0; font-size: 26px; color: #4ade80; }
+    .sottotitolo { color: #a1a1aa; font-size: 14px; margin-top: 4px; }
+
+    .progresso-box {
+      background: #1e1e1e; border-radius: 14px; padding: 14px; margin-bottom: 14px;
+      border: 1px solid #2e2e2e;
+    }
+    .progresso-testo { display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; margin-bottom: 8px; }
+    .barra-sfondo { background: #333; height: 10px; border-radius: 10px; overflow: hidden; }
+    .barra-piena { background: #22c55e; height: 100%; width: 0%; transition: width 0.3s ease; }
+
+    .extra-bar { display: flex; gap: 8px; margin-bottom: 16px; }
+    .extra-btn {
+      flex: 1; background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+      padding: 10px; border-radius: 12px; font-size: 14px; font-weight: bold; cursor: pointer;
+    }
+
+    .acqua-box {
+      background: #0c4a6e; border: 1px solid #0284c7; border-radius: 14px;
+      padding: 12px; margin-bottom: 16px; text-align: center;
+    }
+    .bicchieri { display: flex; justify-content: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .bicchiere {
+      width: 34px; height: 34px; border-radius: 50%; border: 2px solid #38bdf8;
+      background: transparent; color: white; font-size: 16px; cursor: pointer;
+    }
+    .bicchiere.pieno { background: #38bdf8; color: #082f49; }
+
+    .spesa-modal {
+      display: none; background: #1e1e1e; border: 1px solid #4ade80; border-radius: 14px;
+      padding: 16px; margin-bottom: 16px;
+    }
+    .spesa-modal h3 { margin-top: 0; color: #4ade80; font-size: 18px; }
+    .spesa-modal ul { padding-left: 20px; margin-bottom: 10px; line-height: 1.6; color: #e4e4e7; }
+
+    .giorno-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 14px; }
+    .tab-btn {
+      background: #262626; color: #ddd; border: none; padding: 9px 14px;
+      border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.aktiv { background: #22c55e; color: #052e16; }
+
+    .giorno-card {
+      background: #1e1e1e; border-radius: 18px; padding: 18px; margin-bottom: 16px;
+      border-left: 8px solid #22c55e; box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    .giorno-card.completato { opacity: 0.6; background: #132a1c; }
+
+    .giorno-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+    .giorno-titolo { font-size: 21px; font-weight: bold; }
+    .done-btn {
+      background: #2e2e2e; color: #fff; border: none; padding: 8px 12px;
+      border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer;
+    }
+    .giorno-card.completato .done-btn { background: #22c55e; color: #052e16; }
+
+    .pasto {
+      background: #262626; border-radius: 12px; padding: 12px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .pasto-info { flex: 1; }
+    .pasto-tipo { font-size: 12px; color: #4ade80; font-weight: bold; text-transform: uppercase; margin-bottom: 3px; }
+    .pasto-nome { font-size: 16px; font-weight: 600; line-height: 1.35; }
+    .pasto-dettagli { font-size: 13px; color: #a1a1aa; margin-top: 3px; }
+
+    .reroll-btn {
+      background: #3f3f46; color: #fff; border: none; padding: 8px 10px;
+      border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap;
+    }
+    .reroll-btn:active { transform: scale(0.95); }
+
+    .reset-btn {
+      width: 100%; background: #262626; color: #a1a1aa; border: 1px solid #3f3f46;
+      padding: 12px; border-radius: 12px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>🥑 Dieta Chetogenica</h1>
+    <div class="sottotitolo">Piano settimanale semplice (Giorni 1 – 7)</div>
+  </div>
+
+  <div class="progresso-box">
+    <div class="progresso-testo">
+      <span>Progresso settimana</span>
+      <span id="progressoLabel">0 / 7 giorni</span>
+    </div>
+    <div class="barra-sfondo"><div class="barra-piena" id="barraPiena"></div></div>
+  </div>
+
+  <div class="extra-bar">
+    <button class="extra-btn" onclick="toggleSpesa()">🛒 Lista della spesa</button>
+    <button class="extra-btn" onclick="toggleAcqua()">💧 Acqua oggi (<span id="acquaCount">0</span>/8)</button>
+  </div>
+
+  <div id="spesaModal" class="spesa-modal">
+    <h3>🛒 Ingredienti base per la settimana</h3>
+    <ul>
+      <li><b>Proteine:</b> Uova, petto di pollo, salmone, tonno al naturale, carne macinata, prosciutto crudo</li>
+      <li><b>Grassi sani:</b> Olio extravergine d'oliva, avocado, burro, noci o mandorle</li>
+      <li><b>Latticini:</b> Mozzarella, parmigiano, formaggio spalmabile, yogurt greco intero (senza zucchero)</li>
+      <li><b>Verdure Keto:</b> Zucchine, spinaci, insalata verde, broccoli, cavolfiore, pomodorini</li>
+    </ul>
+    <button class="reset-btn" onclick="toggleSpesa()">Chiudi lista</button>
+  </div>
+
+  <div id="acquaBox" class="acqua-box" style="display:none;">
+    <div style="font-weight:bold; font-size:15px;">Obiettivo: 8 bicchieri d'acqua al giorno</div>
+    <div class="bicchieri" id="bicchieriContainer"></div>
+  </div>
+
+  <div class="giorno-tabs">
+    <button class="tab-btn aktiv" onclick="setFiltroGiorno('TUTTI', this)">Tutti (1–7)</button>
+    <button class="tab-btn" onclick="setFiltroGiorno(1, this)">Giorno 1</button>
+    <button class="tab-btn" onclick="setFiltroGiorno(2, this)">Giorno 2</button>
+    <button class="tab-btn" onclick="setFiltroGiorno(3, this)">Giorno 3</button>
+    <button class="tab-btn" onclick="setFiltroGiorno(4, this)">Giorno 4</button>
+    <button class="tab-btn" onclick="setFiltroGiorno(5, this)">Giorno 5</button>
+    <button class="tab-btn" onclick="setFiltroGiorno(6, this)">Giorno 6</button>
+    <button class="tab-btn" onclick="setFiltroGiorno(7, this)">Giorno 7</button>
+  </div>
+
+  <div id="pianoContainer"></div>
+
+  <button class="reset-btn" onclick="resetSettimana()">🔄 Ricomincia nuova settimana</button>
+
+  <script>
+    const poolPasti = {
+      colazione: [
+        { nome: "2 Uova strapazzate con mezzo avocado", info: "Cotte nel burro + caffè senza zucchero" },
+        { nome: "Yogurt greco intero (150g) con noci", info: "Con 4-5 noci tritate e un pizzico di cannella" },
+        { nome: "Omelette al formaggio e prosciutto", info: "2 uova, 30g formaggio grattugiato e 2 fette di crudo" },
+        { nome: "Uova al tegamino con pancetta croccante", info: "2 uova + 2 fette di pancetta + tè verde" },
+        { nome: "Involtini di salmone affumicato e Philadelphia", info: "80g salmone affumicato con formaggio spalmabile" },
+        { nome: "Frittata veloce agli spinaci", info: "2 uova sbattute con spinaci saltati in padella" },
+        { nome: "Ricotta fresca con mandorle e cacao amaro", info: "120g ricotta, 10g mandorle e spolverata di cacao" }
+      ],
+      pranzo: [
+        { nome: "Insalatona con pollo alla griglia e avocado", info: "Petto di pollo, insalata verde, cetrioli e olio EVO" },
+        { nome: "Zucchine saltate con carne macinata e parmigiano", info: "Padellata veloce con olio d'oliva e basilico" },
+        { nome: "Caprese ricca con mozzarella di bufala", info: "Mozzarella, pochi pomodorini, origano e olio EVO" },
+        { nome: "Insalata di tonno, uova sode e olive", info: "Tonno all'olio d'oliva, 2 uova sode, insalata e olive" },
+        { nome: "Petto di tacchino con broccoli al burro", info: "Fettine di tacchino in padella + broccoli lessi conditi" },
+        { nome: "Burger di manzo al piatto con formaggio fuso", info: "Senza pane, con insalata mista e maionese" },
+        { nome: "Bresaola, rucola, scaglie di grana e noci", info: "Condita abbondantemente con olio extravergine" }
+      ],
+      cena: [
+        { nome: "Filetto di salmone al forno con spinaci", info: "Salmone al limone + spinaci saltati con aglio e olio" },
+        { nome: "Frittata al forno con zucchine e formaggio", info: "3 uova, zucchine a rondelle e scamorza" },
+        { nome: "Pollo al curry leggero con latte di cocco", info: "Bocconcini di pollo cremosi + cavolfiore" },
+        { nome: "Orata o branzino al forno con insalata", info: "Pesce al cartoccio con erbe aromatiche e olio EVO" },
+        { nome: "Scaloppine di pollo ai funghi", info: "Petto di pollo con funghi champignon e un filo di panna" },
+        { nome: "Vellutata di zucchine con pancetta croccante", info: "Zucchine frullate con formaggio spalmabile" },
+        { nome: "Uova in camicia su letto di asparagi o spinaci", info: "Con abbondante parmigiano grattugiato" }
+      ]
+    };
+    let piano = JSON.parse(localStorage.getItem("keto_piano")) || [
+      { giorno: 1, col: 0, pra: 0, cen: 0 },
+      { giorno: 2, col: 1, pra: 1, cen: 1 },
+      { giorno: 3, col: 2, pra: 2, cen: 2 },
+      { giorno: 4, col: 3, pra: 3, cen: 3 },
+      { giorno: 5, col: 4, pra: 4, cen: 4 },
+      { giorno: 6, col: 5, pra: 5, cen: 5 },
+      { giorno: 7, col: 6, pra: 6, cen: 6 }
+    ];
+
+    let giorniCompletati = JSON.parse(localStorage.getItem("keto_completati") || "[]");
+    let bicchieri = parseInt(localStorage.getItem("keto_acqua") || "0");
+    let filtroGiorno = "TUTTI";
+
+    function salva() {
+      localStorage.setItem("keto_piano", JSON.stringify(piano));
+      localStorage.setItem("keto_completati", JSON.stringify(giorniCompletati));
+      localStorage.setItem("keto_acqua", bicchieri.toString());
+    }
+
+    function reroll(giornoNum, tipo) {
+      const idx = piano.findIndex(g => g.giorno === giornoNum);
+      const max = poolPasti[tipo === 'col' ? 'colazione' : tipo === 'pra' ? 'pranzo' : 'cena'].length;
+      let nuovo = Math.floor(Math.random() * max);
+      if (nuovo === piano[idx][tipo]) {
+        nuovo = (nuovo + 1) % max;
+      }
+      piano[idx][tipo] = nuovo;
+      salva();
+      render();
+    }
+
+    function toggleGiorno(giornoNum) {
+      if (giorniCompletati.includes(giornoNum)) {
+        giorniCompletati = giorniCompletati.filter(g => g !== giornoNum);
+      } else {
+        giorniCompletati.push(giornoNum);
+      }
+      salva();
+      render();
+    }
+
+    function setFiltroGiorno(val, btn) {
+      filtroGiorno = val;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("aktiv"));
+      btn.classList.add("aktiv");
+      render();
+    }
+
+    function toggleSpesa() {
+      const el = document.getElementById("spesaModal");
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+
+    function toggleAcqua() {
+      const el = document.getElementById("acquaBox");
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+
+    function setAcqua(num) {
+      bicchieri = (bicchieri === num) ? num - 1 : num;
+      salva();
+      render();
+    }
+
+    function resetSettimana() {
+      if (confirm("Vuoi azzerare i giorni completati e l'acqua per iniziare una nuova settimana?")) {
+        giorniCompletati = [];
+        bicchieri = 0;
+        salva();
+        render();
+      }
+    }
+
+    function render() {
+      // Progresso
+      const perc = Math.round((giorniCompletati.length / 7) * 100);
+      document.getElementById("progressoLabel").innerText = `${giorniCompletati.length} / 7 giorni`;
+      document.getElementById("barraPiena").style.width = perc + "%";
+
+      // Acqua
+      document.getElementById("acquaCount").innerText = bicchieri;
+      const bicchieriEl = document.getElementById("bicchieriContainer");
+      bicchieriEl.innerHTML = "";
+      for (let i = 1; i <= 8; i++) {
+        bicchieriEl.innerHTML += `<button class="bicchiere ${i <= bicchieri ? 'pieno' : ''}" onclick="setAcqua(${i})">💧</button>`;
+      }
+
+      // Giorni
+      const container = document.getElementById("pianoContainer");
+      container.innerHTML = "";
+
+      const lista = filtroGiorno === "TUTTI" ? piano : piano.filter(g => g.giorno === filtroGiorno);
+
+      lista.forEach(g => {
+        const fatto = giorniCompletati.includes(g.giorno);
+        const c = poolPasti.colazione[g.col];
+        const p = poolPasti.pranzo[g.pra];
+        const s = poolPasti.cena[g.cen];
+
+        container.innerHTML += `
+          <div class="giorno-card ${fatto ? 'completato' : ''}">
+            <div class="giorno-header">
+              <div class="giorno-titolo">Giorno ${g.giorno}</div>
+              <button class="done-btn" onclick="toggleGiorno(${g.giorno})">
+                ${fatto ? '✓ Completato' : 'Segna completato'}
+              </button>
+            </div>
+
+            <div class="pasto">
+              <div class="pasto-info">
+                <div class="pasto-tipo">☀️ Colazione</div>
+                <div class="pasto-nome">${c.nome}</div>
+                <div class="pasto-dettagli">${c.info}</div>
+              </div>
+              <button class="reroll-btn" onclick="reroll(${g.giorno}, 'col')">🔄 Cambia</button>
+            </div>
+
+            <div class="pasto">
+              <div class="pasto-info">
+                <div class="pasto-tipo">🍽️ Pranzo</div>
+                <div class="pasto-nome">${p.nome}</div>
+                <div class="pasto-dettagli">${p.info}</div>
+              </div>
+              <button class="reroll-btn" onclick="reroll(${g.giorno}, 'pra')">🔄 Cambia</button>
+            </div>
+
+            <div class="pasto">
+              <div class="pasto-info">
+                <div class="pasto-tipo">🌙 Cena</div>
+                <div class="pasto-nome">${s.nome}</div>
+                <div class="pasto-dettagli">${s.info}</div>
+              </div>
+              <button class="reroll-btn" onclick="reroll(${g.giorno}, 'cen')">🔄 Cambia</button>
+            </div>
+          </div>`;
+      });
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+
+    render();
+  </script>
+</body>
+</html>
